@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: inventario_db
+    restart: always
+    environment:
+      POSTGRES_DB: inventario
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - inventario_net
+
+
+  backend:
+    build: ./backend
+    container_name: inventario_backend
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventario
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - inventario_net
+
+
+  frontend:
+    build: ./frontend
+    container_name: inventario_frontend
+    ports:
+    - "5173:5173"
+    depends_on:
+    - backend
+    networks:
+    - inventario_net
+
+
+volumes:
+  postgres_data:
+
+networks:
+  inventario_net:
